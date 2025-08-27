@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Nuvem de Palavras SVG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome para os ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --primary-hover: #357bd9;
+            --danger-color: #e24a4a;
+            --danger-hover: #d93535;
+            --secondary-color: #5a6268;
+            --secondary-hover: #495057;
+            --bg-body: #f7f9fc;
+            --bg-card: #ffffff;
+            --text-color: #2c3e50;
+            --text-light: #7f8c8d;
+            --border-color: #dfe4ea;
+            --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        body.dark-mode {
+            --primary-color: #6a9bd6;
+            --primary-hover: #5280b5;
+            --danger-color: #e67c7c;
+            --danger-hover: #d36b6b;
+            --secondary-color: #8392a5;
+            --secondary-hover: #6c7a8e;
+            --bg-body: #1c2128;
+            --bg-card: #282f37;
+            --text-color: #e0e6ed;
+            --text-light: #a6b0c3;
+            --border-color: #3b4550;
+            --shadow-light: 0 4px 20px rgba(0, 0, 0, 0.2);
+            --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            line-height: 1.6;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.3s, color 0.3s;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2rem;
+            text-align: center;
+            flex-grow: 1; /* Permite que o título ocupe o espaço restante */
+        }
+        
+        @media (max-width: 768px) {
+             .header h1 {
+                order: -1;
+                width: 100%;
+            }
+            .language-switcher {
+                margin-right: 0;
+            }
+        }
+
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            flex-grow: 1;
+            overflow: hidden;
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                overflow-y: auto;
+            }
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 15px 0;
+            transition: background-color 0.3s;
+        }
+
+        .word-cloud-column {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .controls-column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* Espaçamento mais compacto */
+            background-color: var(--bg-body);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: background-color 0.3s, box-shadow 0.3s;
+            overflow-y: auto;
+        }
+        
+        .controls-column h2 {
+            text-align: left;
+        }
+
+        .input-group, .upload-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .upload-group {
+            align-items: flex-start;
+        }
+
+        .form-control {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 120px;
+        }
+        
+        .form-control.with-checkbox {
+            position: relative;
+            padding-bottom: 25px;
+        }
+        
+        .random-weight-option {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        .random-weight-option input[type="checkbox"] {
+            margin: 0;
+            padding: 0;
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+            background-color: var(--bg-card);
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        
+        .random-weight-option input[type="checkbox"]:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .random-weight-option input[type="checkbox"]:checked::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            color: white;
+        }
+
+        .form-control label {
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .text-muted {
+            color: var(--text-light);
+            font-size: 0.8rem;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        .form-control input,
+        .form-control select {
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 16px;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s, color 0.3s;
+        }
+
+        .form-control input:focus,
+        .form-control select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.25);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 25px;
+        }
+        
+        .btn-icon {
+            font-size: 1rem;
+        }
+
+        .btn-add {
+            align-self: flex-end;
+            height: 47px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+        
+        .btn-download {
+            background-color: #38b2ac;
+        }
+
+        .btn-download:hover {
+            background-color: #2b9590;
+        }
+        
+        .btn-generate {
+            background-color: var(--primary-color);
+        }
+        
+        .btn-generate:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-lang {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            border: 1px solid var(--primary-color);
+            background-color: transparent;
+            color: var(--primary-color);
+            transition: all 0.3s;
+            border-radius: 20px;
+        }
+        
+        .btn-lang.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .btn-lang:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .language-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .theme-switcher {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            right: 0;
+            z-index: 10;
+        }
+        
+        .theme-switcher button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            color: var(--text-light);
+            transition: color 0.3s;
+        }
+        
+        .theme-switcher button:hover {
+            color: var(--text-color);
+        }
+
+        #wordList {
+            list-style-type: none;
+            padding: 15px;
+            margin: 0;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--bg-body);
+            transition: background-color 0.3s;
+        }
+
+        #wordList li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 15px;
+            color: var(--text-color);
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        #wordList li:last-child {
+            border-bottom: none;
+        }
+
+        .svg-container {
+            width: 100%;
+            height: auto;
+            flex-grow: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-card);
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+        }
+        
+        .svg-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(45deg, var(--border-color) 25%, transparent 25%), linear-gradient(-45deg, var(--border-color) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--border-color) 75%), linear-gradient(-45deg, transparent 75%, var(--border-color) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            opacity: 0.2;
+            pointer-events: none;
+            transition: background-image 0.3s;
+        }
+        
+        body.dark-mode .svg-container::before {
+            background-image: linear-gradient(45deg, #333333 25%, transparent 25%), linear-gradient(-45deg, #333333 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #333333 75%), linear-gradient(-45deg, transparent 75%, #333333 75%);
+        }
+
+        #wordCloudSvg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .svg-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .btn-group-cloud {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        body.dark-mode .message.success {
+            background-color: #1f3d23;
+            color: #a3e9a4;
+            border: 1px solid #3d6f41;
+        }
+        
+        body.dark-mode .message.error {
+            background-color: #4a1f26;
+            color: #f5a0a3;
+            border: 1px solid #6b2e35;
+        }
+
+        .color-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .color-input-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .color-input-control label {
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: var(--text-light);
+        }
+
+        .color-input-control input[type="color"] {
+            width: 40px;
+            height: 40px;
+            padding: 2px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            transition: border-color 0.3s;
+        }
+        
+        .color-input-control input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        .color-input-control input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 4px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .slider-group label {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .slider-group input[type="range"] {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            transition: background-color .3s;
+        }
+        
+        .slider-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary-color);
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid var(--bg-card);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            transition: background 0.3s, border-color 0.3s;
+        }
+        
+        .slider-group input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: var(--primary-color);
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid var(--bg-card);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            transition: background 0.3s, border-color 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Header -->
+        <div class="header">
+            <div class="language-switcher">
+                <button class="btn btn-lang" onclick="changeLanguage('pt')">PT</button>
+                <button class="btn btn-lang" onclick="changeLanguage('en')">EN</button>
+                <button class="btn btn-lang" onclick="changeLanguage('es')">ES</button>
+                <button class="btn btn-lang" onclick="changeLanguage('it')">IT</button>
+                <button class="btn btn-lang" onclick="changeLanguage('jp')">JP</button>
+            </div>
+            <h1 id="main-title">Gerador de Nuvem de Palavras SVG</h1>
+            <div class="theme-switcher">
+                <button onclick="toggleDarkMode()">
+                    <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-sun">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-moon" style="display:none;">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Coluna da nuvem de palavras (Esquerda) -->
+            <div class="word-cloud-column">
+                <h2 id="word-cloud-title">Nuvem de Palavras</h2>
+                <div class="svg-controls">
+                    <p id="word-count-info"></p>
+                    <div class="btn-group-cloud">
+                        <button class="btn btn-generate" id="btn-generate-cloud" onclick="generateWordCloud()">
+                            <i class="fas fa-magic btn-icon"></i>
+                            Gerar Nuvem de Palavras
+                        </button>
+                        <button class="btn btn-download" id="btn-download-svg" onclick="downloadSvg()">
+                            <i class="fas fa-download btn-icon"></i>
+                            Baixar SVG
+                        </button>
+                    </div>
+                </div>
+                <div class="svg-container">
+                    <svg id="wordCloudSvg" viewBox="0 0 900 600"></svg>
+                </div>
+            </div>
+
+            <!-- Coluna de controles (Direita) -->
+            <div class="controls-column">
+                <h2 id="controls-title">Configurações</h2>
+                
+                <!-- Seção de adicionar palavra manualmente -->
+                <div>
+                    <div class="input-group">
+                        <div class="form-control">
+                            <label id="label-word-input" for="wordInput">Adicionar palavra</label>
+                            <input type="text" id="wordInput" placeholder="Ex: Nuvem" maxlength="50">
+                        </div>
+                        <div class="form-control with-checkbox">
+                            <label id="label-weight-input" for="weightInput">Peso (0-100)</label>
+                            <input type="number" id="weightInput" min="0" max="100" value="50">
+                            <label for="randomWeightCheckbox" class="random-weight-option">
+                                <input type="checkbox" id="randomWeightCheckbox" onchange="toggleWeightInput()">
+                                <span>Peso Aleatório</span>
+                            </label>
+                        </div>
+                        <button class="btn btn-add" id="btn-add-word" onclick="addWord()">
+                            <i class="fas fa-plus btn-icon"></i>
+                            Adicionar
+                        </button>
+                    </div>
+                    <div id="feedbackMessage" class="message" style="display:none;"></div>
+                </div>
+
+                <!-- Seção de upload de arquivo Excel com explicação -->
+                <div>
+                    <div class="upload-group">
+                        <div class="form-control">
+                            <label id="label-excel-upload" for="excelFile">
+                                Ou faça upload de um arquivo Excel (.xlsx/.xls)
+                                <br>
+                                <small id="excel-help-text" class="text-muted">A tabela deve conter a palavra na primeira coluna e o peso (0-100) na segunda.</small>
+                            </label>
+                            <input type="file" id="excelFile" accept=".xlsx, .xls">
+                        </div>
+                        <button class="btn" id="btn-process-excel" onclick="processExcel()">
+                            <i class="fas fa-upload btn-icon"></i>
+                            Gerar da Tabela
+                        </button>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Lista de palavras -->
+                <h2 style="text-align: left;" id="word-list-title">Lista de Palavras</h2>
+                <ul id="wordList"></ul>
+
+                <hr>
+
+                <!-- Seção de configurações visuais -->
+                <div>
+                    <div class="font-url-group">
+                        <div class="form-control">
+                            <label id="label-font" for="fontName">Fonte do Google Fonts</label>
+                            <input type="text" id="fontName" placeholder="Ex: Poppins, Oswald, Roboto" value="Lato">
+                        </div>
+                    </div>
+
+                    <div class="color-group">
+                        <div class="color-input-control">
+                            <label id="label-color1" for="color1">Cor 1</label>
+                            <input type="color" id="color1" value="#4a90e2">
+                        </div>
+                        <div class="color-input-control">
+                            <label id="label-color2" for="color2">Cor 2</label>
+                            <input type="color" id="color2" value="#50b892">
+                        </div>
+                        <div class="color-input-control">
+                            <label id="label-color3" for="color3">Cor 3</label>
+                            <input type="color" id="color3" value="#e24a4a">
+                        </div>
+                        <div class="color-input-control">
+                            <label id="label-color4" for="color4">Cor 4</label>
+                            <input type="color" id="color4" value="#f39c12">
+                        </div>
+                        <div class="color-input-control">
+                            <label id="label-color5" for="color5">Cor 5</label>
+                            <input type="color" id="color5" value="#9b59b6">
+                        </div>
+                        <div class="color-input-control">
+                            <label id="label-color6" for="color6">Cor 6</label>
+                            <input type="color" id="color6" value="#34495e">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slider-group">
+                    <label id="label-vertical-words" for="verticalWordsPercentage">Porcentagem de palavras na vertical: <span id="verticalPercentageValue">20%</span></label>
+                    <input type="range" id="verticalWordsPercentage" min="0" max="100" value="20" oninput="document.getElementById('verticalPercentageValue').textContent = this.value + '%'">
+                </div>
+                
+                <hr>
+
+                <!-- Seção de botões principais -->
+                <div class="btn-group" style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="btn btn-danger" id="btn-clear-all" onclick="clearAll()">
+                        <i class="fas fa-trash btn-icon"></i>
+                        Limpar Tudo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.17.4/dist/xlsx.full.min.js"></script>
+    <script>
+        // Dados e referências do DOM
+        let words = [];
+        const wordListElement = document.getElementById('wordList');
+        const svg = document.getElementById('wordCloudSvg');
+        const svgWidth = 900;
+        const svgHeight = 600;
+        const colorInputs = [
+            document.getElementById('color1'),
+            document.getElementById('color2'),
+            document.getElementById('color3'),
+            document.getElementById('color4'),
+            document.getElementById('color5'),
+            document.getElementById('color6')
+        ];
+        const fontNameInput = document.getElementById('fontName');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const verticalWordsPercentageInput = document.getElementById('verticalWordsPercentage');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const wordCountInfo = document.getElementById('word-count-info');
+        const randomWeightCheckbox = document.getElementById('randomWeightCheckbox');
+        const weightInput = document.getElementById('weightInput');
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const textHeightFactor = 1.2;
+        const padding = 5;
+
+        // Objeto com todas as traduções
+        const translations = {
+            pt: {
+                title: "Gerador de Nuvem de Palavras SVG",
+                controlsTitle: "Configurações",
+                addWordLabel: "Adicionar palavra",
+                wordPlaceholder: "Ex: Nuvem",
+                weightLabel: "Peso (0-100)",
+                randomWeightLabel: "Peso Aleatório",
+                addBtn: "Adicionar",
+                uploadLabel: "Ou faça upload de um arquivo Excel (.xlsx/.xls)",
+                uploadHelp: "A tabela deve conter a palavra na primeira coluna e o peso (0-100) na segunda.",
+                generateFromTableBtn: "Gerar da Tabela",
+                fontLabel: "Fonte do Google Fonts",
+                verticalWordsLabel: "Porcentagem de palavras na vertical:",
+                generateBtn: "Gerar Nuvem de Palavras",
+                downloadBtn: "Baixar SVG",
+                clearBtn: "Limpar Tudo",
+                wordListTitle: "Lista de Palavras",
+                wordCloudTitle: "Nuvem de Palavras",
+                emptyList: "Nenhuma palavra na lista.",
+                wordCountDisplay: (count) => `Palavras na lista: ${count}`,
+                color1Label: "Cor 1",
+                color2Label: "Cor 2",
+                color3Label: "Cor 3",
+                color4Label: "Cor 4",
+                color5Label: "Cor 5",
+                color6Label: "Cor 6",
+                feedback_add_success: "Palavra adicionada com sucesso!",
+                feedback_add_error: "Por favor, insira uma palavra e um peso válido (0-100).",
+                feedback_limit_error: "Você atingiu o limite de 200 palavras. Não é possível adicionar mais.",
+                feedback_file_select_error: "Por favor, selecione um arquivo Excel.",
+                feedback_excel_success: "Nuvem de palavras gerada a partir do arquivo Excel!",
+                feedback_excel_invalid_data: "Nenhuma palavra válida encontrada. Verifique se a primeira coluna contém as palavras e a segunda os pesos (0-100).",
+                feedback_excel_process_error: "Ocorreu um erro ao processar o arquivo Excel.",
+                feedback_download_error: "Não há nuvem de palavras para baixar.",
+                feedback_download_success: "Nuvem de palavras baixada com sucesso!",
+                feedback_clear_success: "A lista de palavras e a nuvem foram limpas."
+            },
+            en: {
+                title: "SVG Word Cloud Generator",
+                controlsTitle: "Settings",
+                addWordLabel: "Add a word",
+                wordPlaceholder: "Ex: Cloud",
+                weightLabel: "Weight (0-100)",
+                randomWeightLabel: "Random Weight",
+                addBtn: "Add",
+                uploadLabel: "Or upload an Excel file (.xlsx/.xls)",
+                uploadHelp: "The table must contain the word in the first column and the weight (0-100) in the second.",
+                generateFromTableBtn: "Generate from Table",
+                fontLabel: "Google Fonts Font",
+                verticalWordsLabel: "Vertical words percentage:",
+                generateBtn: "Generate Word Cloud",
+                downloadBtn: "Download SVG",
+                clearBtn: "Clear All",
+                wordListTitle: "Word List",
+                wordCloudTitle: "Word Cloud",
+                emptyList: "No words in the list.",
+                wordCountDisplay: (count) => `Words in list: ${count}`,
+                color1Label: "Color 1",
+                color2Label: "Color 2",
+                color3Label: "Color 3",
+                color4Label: "Color 4",
+                color5Label: "Color 5",
+                color6Label: "Color 6",
+                feedback_add_success: "Word added successfully!",
+                feedback_add_error: "Please enter a word and a valid weight (0-100).",
+                feedback_limit_error: "You have reached the 200-word limit. Cannot add more.",
+                feedback_file_select_error: "Please select an Excel file.",
+                feedback_excel_success: "Word cloud generated from the Excel file!",
+                feedback_excel_invalid_data: "No valid words found. Check that the first column contains the words and the second the weights (0-100).",
+                feedback_excel_process_error: "An error occurred while processing the Excel file.",
+                feedback_download_error: "There is no word cloud to download.",
+                feedback_download_success: "Word cloud downloaded successfully!",
+                feedback_clear_success: "The word list and cloud have been cleared."
+            },
+            es: {
+                title: "Generador de Nube de Palabras SVG",
+                controlsTitle: "Configuraciones",
+                addWordLabel: "Añadir palabra",
+                wordPlaceholder: "Ej: Nube",
+                weightLabel: "Peso (0-100)",
+                randomWeightLabel: "Peso Aleatorio",
+                addBtn: "Añadir",
+                uploadLabel: "O suba un archivo de Excel (.xlsx/.xls)",
+                uploadHelp: "La tabla debe contener la palabra en la primera columna y el peso (0-100) en la segunda.",
+                generateFromTableBtn: "Generar desde Tabla",
+                fontLabel: "Fuente de Google Fonts",
+                verticalWordsLabel: "Porcentaje de palabras verticales:",
+                generateBtn: "Generar Nube de Palabras",
+                downloadBtn: "Descargar SVG",
+                clearBtn: "Borrar Todo",
+                wordListTitle: "Lista de Palabras",
+                wordCloudTitle: "Nube de Palabras",
+                emptyList: "No hay palabras en la lista.",
+                wordCountDisplay: (count) => `Palabras en la lista: ${count}`,
+                color1Label: "Color 1",
+                color2Label: "Color 2",
+                color3Label: "Color 3",
+                color4Label: "Color 4",
+                color5Label: "Color 5",
+                color6Label: "Color 6",
+                feedback_add_success: "¡Palabra añadida con éxito!",
+                feedback_add_error: "Por favor, introduzca una palabra y un peso válido (0-100).",
+                feedback_limit_error: "Ha alcanzado el límite de 200 palabras. No se pueden añadir más.",
+                feedback_file_select_error: "Por favor, seleccione un archivo de Excel.",
+                feedback_excel_success: "¡Nube de palabras generada a partir del archivo de Excel!",
+                feedback_excel_invalid_data: "No se encontraron palabras válidas. Verifique que la primera columna contenga las palabras y la segunda los pesos (0-100).",
+                feedback_excel_process_error: "Ocurrió un error al procesar el archivo de Excel.",
+                feedback_download_error: "No hay nube de palabras para descargar.",
+                feedback_download_success: "¡Nube de palabras descargada con éxito!",
+                feedback_clear_success: "La lista de palabras y la nube han sido borradas."
+            },
+            it: {
+                title: "Generatore di Nuvole di Parole SVG",
+                controlsTitle: "Impostazioni",
+                addWordLabel: "Aggiungi parola",
+                wordPlaceholder: "Es: Nuvola",
+                weightLabel: "Peso (0-100)",
+                randomWeightLabel: "Peso Casuale",
+                addBtn: "Aggiungi",
+                uploadLabel: "Oppure carica um file Excel (.xlsx/.xls)",
+                uploadHelp: "La tabella deve contenere la parola nella prima colonna e il peso (0-100) nella seconda.",
+                generateFromTableBtn: "Genera da Tabella",
+                fontLabel: "Font di Google Fonts",
+                verticalWordsLabel: "Percentuale di parole verticali:",
+                generateBtn: "Genera Nuvola di Parole",
+                downloadBtn: "Scarica SVG",
+                clearBtn: "Cancella Tutto",
+                wordListTitle: "Lista di Parole",
+                wordCloudTitle: "Nuvola di Parole",
+                emptyList: "Nessuna parola nella lista.",
+                wordCountDisplay: (count) => `Parole nella lista: ${count}`,
+                color1Label: "Colore 1",
+                color2Label: "Colore 2",
+                color3Label: "Colore 3",
+                color4Label: "Colore 4",
+                color5Label: "Colore 5",
+                color6Label: "Colore 6",
+                feedback_add_success: "Parola aggiunta con successo!",
+                feedback_add_error: "Si prega di inserire una parola e um peso valido (0-100).",
+                feedback_limit_error: "Hai raggiunto o limite di 200 parole. Non é possibile aggiungerne altre.",
+                feedback_file_select_error: "Si prega di selezionare um file Excel.",
+                feedback_excel_success: "Nuvola di parole generata dal file Excel!",
+                feedback_excel_invalid_data: "Nessuna parola valida trovata. Verifica che la prima colonna contenga le parole e la seconda i pesi (0-100).",
+                feedback_excel_process_error: "Si è verificato um erro durante l'elaborazione do arquivo Excel.",
+                feedback_download_error: "Non c'è nessuna nuvola de palavras para scaricare.",
+                feedback_download_success: "Nuvola di parole scaricata con successo!",
+                feedback_clear_success: "La lista delle parole e la nuvola sono state cancellate."
+            },
+            jp: {
+                title: "SVGワードクラウドジェネレーター",
+                controlsTitle: "設定",
+                addWordLabel: "単語を追加",
+                wordPlaceholder: "例: クラウド",
+                weightLabel: "重み (0-100)",
+                randomWeightLabel: "ランダムな重み",
+                addBtn: "追加",
+                uploadLabel: "またはExcelファイル（.xlsx/.xls）をアップロード",
+                uploadHelp: "単語を1列目、重み（0-100）を2列目に含める必要があります。",
+                generateFromTableBtn: "テーブルから生成",
+                fontLabel: "Google Fontsのフォント",
+                verticalWordsLabel: "縦書きの単語の割合:",
+                generateBtn: "ワードクラウドを生成",
+                downloadBtn: "SVGをダウンロード",
+                clearBtn: "すべてクリア",
+                wordListTitle: "単語リスト",
+                wordCloudTitle: "ワードクラウド",
+                emptyList: "リストに単語がありません。",
+                wordCountDisplay: (count) => `単語数: ${count}`,
+                color1Label: "色 1",
+                color2Label: "色 2",
+                color3Label: "色 3",
+                color4Label: "色 4",
+                color5Label: "色 5",
+                color6Label: "色 6",
+                feedback_add_success: "単語が正常に追加されました！",
+                feedback_add_error: "単語と有効な重み（0-100）を入力してください。",
+                feedback_limit_error: "200語の制限に達しました。これ以上追加できません。",
+                feedback_file_select_error: "Excelファイルを選択してください。",
+                feedback_excel_success: "Excelファイルからワードクラウドが生成されました！",
+                feedback_excel_invalid_data: "有効な単語が見つかりませんでした。1列目に単語、2列目に重み（0-100）が含まれているか確認してください。",
+                feedback_excel_process_error: "Excelファイルの処理中にエラーが発生しました。",
+                feedback_download_error: "ダウンロードするワードクラウドがありません。",
+                feedback_download_success: "ワードクラウドが正常にダウンロードされました！",
+                feedback_clear_success: "単語リストとクラウドがクリアされました。"
+            }
+        };
+
+        // Função para alternar o modo noturno
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            if (isDarkMode) {
+                sunIcon.style.display = 'none';
+                moonIcon.style.display = 'inline';
+            } else {
+                sunIcon.style.display = 'inline';
+                moonIcon.style.display = 'none';
+            }
+        }
+        
+        // Função para ativar/desativar o campo de peso
+        function toggleWeightInput() {
+            weightInput.disabled = randomWeightCheckbox.checked;
+        }
+
+        // Função para atualizar a interface com o idioma selecionado
+        function changeLanguage(lang) {
+            const t = translations[lang];
+            if (!t) return;
+
+            // Atualiza os atributos dos botões de idioma
+            document.querySelectorAll('.btn-lang').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.btn-lang[onclick="changeLanguage('${lang}')"]`).classList.add('active');
+
+            // Atualiza todos os elementos de texto
+            document.getElementById('main-title').textContent = t.title;
+            document.getElementById('controls-title').textContent = t.controlsTitle;
+            document.getElementById('word-cloud-title').textContent = t.wordCloudTitle;
+            document.getElementById('word-list-title').textContent = t.wordListTitle;
+            document.getElementById('btn-generate-cloud').innerHTML = `<i class="fas fa-magic btn-icon"></i> ${t.generateBtn}`;
+            document.getElementById('btn-download-svg').innerHTML = `<i class="fas fa-download btn-icon"></i> ${t.downloadBtn}`;
+            document.getElementById('btn-clear-all').innerHTML = `<i class="fas fa-trash btn-icon"></i> ${t.clearBtn}`;
+            document.getElementById('label-word-input').textContent = t.addWordLabel;
+            document.getElementById('wordInput').placeholder = t.wordPlaceholder;
+            document.getElementById('label-weight-input').textContent = t.weightLabel;
+            document.querySelector('.random-weight-option span').textContent = t.randomWeightLabel;
+            document.getElementById('btn-add-word').innerHTML = `<i class="fas fa-plus btn-icon"></i> ${t.addBtn}`;
+            document.getElementById('label-excel-upload').innerHTML = `${t.uploadLabel}<br><small id="excel-help-text" class="text-muted">${t.uploadHelp}</small>`;
+            document.getElementById('btn-process-excel').innerHTML = `<i class="fas fa-upload btn-icon"></i> ${t.generateFromTableBtn}`;
+            document.getElementById('label-font').textContent = t.fontLabel;
+            document.getElementById('label-vertical-words').innerHTML = `${t.verticalWordsLabel} <span id="verticalPercentageValue">${verticalWordsPercentageInput.value}%</span>`;
+            document.getElementById('label-color1').textContent = t.color1Label;
+            document.getElementById('label-color2').textContent = t.color2Label;
+            document.getElementById('label-color3').textContent = t.color3Label;
+            document.getElementById('label-color4').textContent = t.color4Label;
+            document.getElementById('label-color5').textContent = t.color5Label;
+            document.getElementById('label-color6').textContent = t.color6Label;
+
+            // Atualiza a lista de palavras para refletir a tradução do texto vazio
+            renderWordList();
+        }
+
+        // Função para mostrar mensagens de feedback traduzidas
+        function showMessage(key, type) {
+            const currentLang = document.querySelector('.btn-lang.active').textContent.toLowerCase();
+            const t = translations[currentLang];
+            feedbackMessage.textContent = t[key];
+            feedbackMessage.className = `message ${type}`;
+            feedbackMessage.style.display = 'block';
+            setTimeout(() => {
+                feedbackMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Adiciona uma nova palavra à lista
+        function addWord() {
+            const wordInput = document.getElementById('wordInput');
+            const word = wordInput.value.trim();
+            const weight = randomWeightCheckbox.checked ? Math.floor(Math.random() * 101) : parseInt(weightInput.value, 10);
+
+            if (word === '' || (!randomWeightCheckbox.checked && (isNaN(weight) || weight < 0 || weight > 100))) {
+                showMessage('feedback_add_error', 'error');
+                return;
+            }
+
+            if (words.length >= 200) {
+                showMessage('feedback_limit_error', 'error');
+                return;
+            }
+
+            words.push({ word, weight });
+            renderWordList();
+            wordInput.value = '';
+            weightInput.value = '50';
+            wordInput.focus();
+            showMessage('feedback_add_success', 'success');
+        }
+
+        // Processa o arquivo Excel e atualiza a lista de palavras
+        function processExcel() {
+            const fileInput = document.getElementById('excelFile');
+            const file = fileInput.files?.[0];
+
+            if (!file) {
+                showMessage('feedback_file_select_error', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames?.[0];
+                    const worksheet = workbook.Sheets?.[sheetName];
+                    const json = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+                    words = []; // Limpa a lista antes de adicionar novas palavras
+
+                    json.slice(0, 200).forEach(row => {
+                        const word = row?.[0];
+                        let weight = parseInt(row?.[1], 10);
+                        
+                        // Se não houver peso ou for inválido, atribui um aleatório
+                        if (word && (isNaN(weight) || weight < 0 || weight > 100)) {
+                            weight = Math.floor(Math.random() * 101);
+                        }
+
+                        if (word) {
+                            words.push({ word: String(word), weight });
+                        }
+                    });
+
+                    if (words.length > 0) {
+                        renderWordList();
+                        generateWordCloud();
+                        showMessage('feedback_excel_success', 'success');
+                    } else {
+                        showMessage('feedback_excel_invalid_data', 'error');
+                    }
+                } catch (error) {
+                    showMessage('feedback_excel_process_error', 'error');
+                    console.error(error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Renderiza a lista de palavras na interface
+        function renderWordList() {
+            const currentLang = document.querySelector('.btn-lang.active').textContent.toLowerCase();
+            const t = translations[currentLang];
+            wordListElement.innerHTML = '';
+            if (words.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = t.emptyList;
+                wordListElement.appendChild(li);
+                wordCountInfo.textContent = '';
+                return;
+            }
+            words.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = `${item.word} - ${t.weightLabel.replace('(0-100)', '')}: ${item.weight}`;
+                wordListElement.appendChild(li);
+            });
+            wordCountInfo.textContent = t.wordCountDisplay(words.length);
+        }
+
+        // Limpa a lista de palavras e a nuvem
+        function clearAll() {
+            words = [];
+            renderWordList();
+            svg.innerHTML = '';
+            document.getElementById('excelFile').value = '';
+            showMessage('feedback_clear_success', 'success');
+        }
+        
+        // Verifica se há sobreposição entre retângulos
+        function checkOverlap(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+
+        // Encontra uma posição para a palavra usando uma espiral
+        function findSpiralPosition(newRect, occupiedRects) {
+            const centerX = svgWidth / 2;
+            const centerY = svgHeight / 2;
+            let angle = 0;
+            let radius = 5;
+            const step = 2;
+
+            while (radius < Math.max(svgWidth, svgHeight)) {
+                const x = centerX + radius * Math.cos(angle) - newRect.width / 2;
+                const y = centerY + radius * Math.sin(angle) - newRect.height / 2;
+
+                if (x >= 0 && x + newRect.width <= svgWidth && y >= 0 && y + newRect.height <= svgHeight) {
+                    let overlaps = false;
+                    for (const other of occupiedRects) {
+                        if (checkOverlap({x, y, width: newRect.width, height: newRect.height}, other)) {
+                            overlaps = true;
+                            break;
+                        }
+                    }
+                    if (!overlaps) {
+                        return { x, y };
+                    }
+                }
+
+                angle += 0.3;
+                radius += step * 0.2;
+            }
+            return null;
+        }
+
+        // Gera a nuvem de palavras
+        function generateWordCloud() {
+            svg.innerHTML = '';
+            if (words.length === 0) {
+                return;
+            }
+
+            const fontName = fontNameInput.value.trim();
+            let currentFontFamily = 'Inter, sans-serif';
+
+            // Carrega a fonte do Google Fonts
+            if (fontName) {
+                const sanitizedFontName = fontName.replace(/ /g, '+');
+                const fontUrl = `https://fonts.googleapis.com/css2?family=${sanitizedFontName}&display=swap`;
+                const existingStyleTag = document.getElementById('google-font-style');
+                if (existingStyleTag) existingStyleTag.remove();
+                
+                const styleTag = document.createElement('style');
+                styleTag.id = 'google-font-style';
+                styleTag.textContent = `@import url('${fontUrl}');`;
+                document.head.appendChild(styleTag);
+                currentFontFamily = `'${fontName}', sans-serif`;
+            }
+
+            setTimeout(() => {
+                const occupiedRects = [];
+                const selectedColors = colorInputs.map(input => input.value);
+                let colorIndex = 0;
+                
+                const sortedWords = [...words].sort((a, b) => b.weight - a.weight);
+                const verticalPercentage = parseInt(verticalWordsPercentageInput.value, 10) / 100;
+                
+                // Processa a primeira palavra separadamente para centralizá-la
+                if (sortedWords.length > 0) {
+                    const firstWord = sortedWords.shift();
+                    const isVertical = Math.random() < verticalPercentage;
+                    const initialFontSize = 10 + firstWord.weight * 0.45;
+
+                    const newRect = { width: 0, height: 0, x: 0, y: 0 };
+                    let finalFontSize = initialFontSize;
+                    let placed = false;
+
+                    // Tenta posicionar a palavra no tamanho original e, se falhar, em tamanhos menores
+                    for (let i = 0; i < 5; i++) { // 5 tentativas com tamanhos decrescentes
+                        ctx.font = `${finalFontSize}px ${currentFontFamily}`;
+                        const textMetrics = ctx.measureText(firstWord.word);
+                        let wordWidth = textMetrics.width;
+                        let wordHeight = finalFontSize * textHeightFactor;
+
+                        let finalWidth = (isVertical) ? wordHeight + padding : wordWidth + padding;
+                        let finalHeight = (isVertical) ? wordWidth + padding : wordHeight + padding;
+
+                        const x = (svgWidth - finalWidth) / 2;
+                        const y = (svgHeight - finalHeight) / 2;
+
+                        newRect.width = finalWidth;
+                        newRect.height = finalHeight;
+                        newRect.x = x;
+                        newRect.y = y;
+
+                        let overlaps = false;
+                        for (const other of occupiedRects) {
+                            if (checkOverlap(newRect, other)) {
+                                overlaps = true;
+                                break;
+                            }
+                        }
+                        
+                        if (!overlaps) {
+                            occupiedRects.push(newRect);
+                            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                            text.setAttribute('font-size', finalFontSize);
+                            text.setAttribute('font-family', currentFontFamily);
+                            text.setAttribute('fill', selectedColors[(colorIndex++) % selectedColors.length]);
+                            text.textContent = firstWord.word;
+                            
+                            if (isVertical) {
+                                const centerX = newRect.x + newRect.width / 2;
+                                const centerY = newRect.y + newRect.height / 2;
+                                text.setAttribute('x', centerX);
+                                text.setAttribute('y', centerY + wordHeight / 2);
+                                text.setAttribute('transform', `rotate(-90, ${centerX}, ${centerY})`);
+                                text.setAttribute('text-anchor', 'middle');
+                            } else {
+                                text.setAttribute('x', newRect.x + newRect.width / 2);
+                                text.setAttribute('y', newRect.y + newRect.height - padding);
+                                text.setAttribute('text-anchor', 'middle');
+                            }
+
+                            svg.appendChild(text);
+                            placed = true;
+                            break;
+                        }
+                        finalFontSize *= 0.8; // Reduz a fonte para a próxima tentativa
+                    }
+                }
+                
+                // Processa as palavras restantes com a nova lógica de reajuste
+                sortedWords.forEach(item => {
+                    const isVertical = Math.random() < verticalPercentage;
+                    const initialFontSize = 10 + item.weight * 0.45;
+                    let finalFontSize = initialFontSize;
+                    let placed = false;
+                    
+                    for (let i = 0; i < 5; i++) { // 5 tentativas com tamanhos decrescentes
+                        ctx.font = `${finalFontSize}px ${currentFontFamily}`;
+                        const textMetrics = ctx.measureText(item.word);
+                        let wordWidth = textMetrics.width;
+                        let wordHeight = finalFontSize * textHeightFactor;
+                        
+                        let finalWidth = (isVertical) ? wordHeight + padding : wordWidth + padding;
+                        let finalHeight = (isVertical) ? wordWidth + padding : wordHeight + padding;
+
+                        const newRect = {
+                            width: finalWidth,
+                            height: finalHeight
+                        };
+
+                        const newPos = findSpiralPosition(newRect, occupiedRects);
+                        
+                        if (newPos) {
+                            newRect.x = newPos.x;
+                            newRect.y = newPos.y;
+                            occupiedRects.push(newRect);
+                            
+                            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                            text.setAttribute('font-size', finalFontSize);
+                            text.setAttribute('font-family', currentFontFamily);
+                            text.setAttribute('fill', selectedColors[(colorIndex++) % selectedColors.length]);
+                            text.textContent = item.word;
+                            
+                            if (isVertical) {
+                                const centerX = newPos.x + newRect.width / 2;
+                                const centerY = newPos.y + newRect.height / 2;
+                                text.setAttribute('x', centerX);
+                                text.setAttribute('y', centerY + wordHeight / 2);
+                                text.setAttribute('transform', `rotate(-90, ${centerX}, ${centerY})`);
+                                text.setAttribute('text-anchor', 'middle');
+                            } else {
+                                text.setAttribute('x', newPos.x + newRect.width / 2);
+                                text.setAttribute('y', newPos.y + newRect.height - padding);
+                                text.setAttribute('text-anchor', 'middle');
+                            }
+                            svg.appendChild(text);
+                            placed = true;
+                            break;
+                        }
+                        
+                        finalFontSize *= 0.8; // Reduz a fonte para a próxima tentativa
+                    }
+                    
+                    if (!placed) {
+                         console.log(`Palavra '${item.word}' não pôde ser posicionada mesmo após o reajuste.`);
+                    }
+                });
+            }, 600);
+        }
+
+        // Função para baixar a nuvem de palavras como um arquivo SVG
+        function downloadSvg() {
+            if (words.length === 0) {
+                showMessage('feedback_download_error', 'error');
+                return;
+            }
+
+            const svgContent = `<?xml version="1.0" standalone="no"?>\n${new XMLSerializer().serializeToString(svg)}`;
+            const blob = new Blob([svgContent], {type: "image/svg+xml"});
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'nuvem-de-palavras.svg';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showMessage('feedback_download_success', 'success');
+        }
+
+        // Adiciona eventos de teclado para adicionar palavras
+        document.getElementById('wordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addWord();
+            }
+        });
+        document.getElementById('weightInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addWord();
+            }
+        });
+
+        // Inicializa a interface com o idioma padrão (Português)
+        document.addEventListener('DOMContentLoaded', () => {
+            changeLanguage('pt');
+        });
+    </script>
+</body>
+</html>
